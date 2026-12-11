@@ -1,4 +1,3 @@
--- CreateTable
 CREATE TABLE "Project" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "name" TEXT NOT NULL,
@@ -12,7 +11,6 @@ CREATE TABLE "Project" (
     "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- CreateTable
 CREATE TABLE "Task" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "project_id" TEXT NOT NULL,
@@ -24,7 +22,6 @@ CREATE TABLE "Task" (
     CONSTRAINT "Task_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "Project" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- CreateTable
 CREATE TABLE "Message" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "task_id" TEXT NOT NULL,
@@ -38,7 +35,6 @@ CREATE TABLE "Message" (
     CONSTRAINT "Message_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "Project" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- CreateTable
 CREATE TABLE "AgentLog" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     "task_id" TEXT NOT NULL,
@@ -48,7 +44,6 @@ CREATE TABLE "AgentLog" (
     CONSTRAINT "AgentLog_task_id_fkey" FOREIGN KEY ("task_id") REFERENCES "Task" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- CreateTable
 CREATE TABLE "TokenUsage" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "task_id" TEXT NOT NULL,
@@ -58,7 +53,6 @@ CREATE TABLE "TokenUsage" (
     CONSTRAINT "TokenUsage_task_id_fkey" FOREIGN KEY ("task_id") REFERENCES "Task" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- CreateTable
 CREATE TABLE "TaskMemory" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "task_id" TEXT NOT NULL,
@@ -67,7 +61,6 @@ CREATE TABLE "TaskMemory" (
     CONSTRAINT "TaskMemory_task_id_fkey" FOREIGN KEY ("task_id") REFERENCES "Task" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- CreateTable
 CREATE TABLE "ProjectMemory" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "project_id" TEXT NOT NULL,
@@ -76,7 +69,6 @@ CREATE TABLE "ProjectMemory" (
     CONSTRAINT "ProjectMemory_project_id_fkey" FOREIGN KEY ("project_id") REFERENCES "Project" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
--- CreateTable
 CREATE TABLE "Setting" (
     "key" TEXT NOT NULL PRIMARY KEY,
     "value" TEXT NOT NULL,
@@ -84,23 +76,16 @@ CREATE TABLE "Setting" (
     "updated_at" DATETIME NOT NULL
 );
 
--- CreateIndex
 CREATE INDEX "Task_project_id_created_at_idx" ON "Task"("project_id", "created_at");
 
--- CreateIndex
 CREATE INDEX "Task_status_idx" ON "Task"("status");
 
--- CreateIndex
 CREATE INDEX "Message_task_id_created_at_idx" ON "Message"("task_id", "created_at");
 
--- CreateIndex
 CREATE INDEX "AgentLog_task_id_id_idx" ON "AgentLog"("task_id", "id");
 
--- CreateIndex
 CREATE INDEX "TokenUsage_task_id_created_at_idx" ON "TokenUsage"("task_id", "created_at");
 
--- CreateIndex
 CREATE INDEX "TaskMemory_task_id_created_at_idx" ON "TaskMemory"("task_id", "created_at");
 
--- CreateIndex
 CREATE INDEX "ProjectMemory_project_id_created_at_idx" ON "ProjectMemory"("project_id", "created_at");

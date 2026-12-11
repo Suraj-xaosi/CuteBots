@@ -1,4 +1,3 @@
--- Preserve project/task history while adapting persisted state to the project workflow.
 PRAGMA foreign_keys=OFF;
 PRAGMA defer_foreign_keys=ON;
 

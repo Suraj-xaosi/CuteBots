@@ -9,12 +9,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 
-export default function ErrorPage({
-  reset,
-}: {
-  error: Error & { digest?: string }
-  reset: () => void
-}) {
+export default function ErrorPage({ reset, }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <Card className="m-auto mt-16 max-w-lg">
       <CardHeader>

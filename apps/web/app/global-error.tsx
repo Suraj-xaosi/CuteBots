@@ -10,12 +10,7 @@ import {
 } from "@workspace/ui/components/card"
 import "@workspace/ui/globals.css"
 
-export default function GlobalError({
-  reset,
-}: {
-  error: Error & { digest?: string }
-  reset: () => void
-}) {
+export default function GlobalError({ reset, }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <html lang="en">
       <body className="grid min-h-dvh place-items-center bg-background p-6 text-foreground">

@@ -1,7 +1,6 @@
 import { prisma } from "@workspace/db";
-import { isTerminalAgentRunStatus } from "@workspace/types";
-import { events } from "@/lib/agent-runtime"
-import { parseLastEventId } from "@/lib/run-event-broker";
+import { isTerminalAgentRunStatus } from "@workspace/shared";
+import { events, parseLastEventId } from "@workspace/backend/runs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -14,9 +13,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ runI
     const cursor = parseLastEventId(request.headers.get("last-event-id") ?? new URL(request.url).searchParams.get("after") ?? undefined);
     if (!cursor.ok) return new Response(cursor.error, { status: 400 });
 
-    // Finished run and this client already has everything: answer 204.
-    // 204 is the one status that tells the browser's EventSource to STOP reconnecting.
-    // (Closing the stream normally makes it reconnect every few seconds, forever.)
     if (isTerminalAgentRunStatus(run.status)) {
         const remaining = await prisma.agentLog.count({ where: { run_id: runId, id: { gt: cursor.data } } });
         if (remaining === 0) return new Response(null, { status: 204 });
@@ -49,14 +45,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ runI
                 try {
                     controller.close();
                 } catch {
-                    // already closed by the client
                 }
             };
             closeStream = close;
 
-            // Close only when the run is finished AND every saved + live event has been
-            // sent. The old code closed on "finished" alone, so a slow replay or the final
-            // log line (often the failure reason) could be cut off.
             const closeWhenDone = () => {
                 if (terminalSeen && caughtUp) close();
             };
@@ -94,7 +86,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ runI
 
             if (request.signal.aborted) close();
             else request.signal.addEventListener("abort", close, { once: true });
-        },
+        }
+
+
+
+
+,
 
         cancel() {
             closed = true;
@@ -103,7 +100,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ runI
 
             request.signal.removeEventListener("abort", closeStream);
             unsubscribe();
-        },
+        }
+
+
+
+
+,
     });
 
     return new Response(stream, {

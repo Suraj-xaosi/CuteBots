@@ -13,7 +13,7 @@ export async function registerNode() {
     if (shuttingDown) return
     shuttingDown = true
     try {
-      const { gracefullyStopRuns } = await import("./lib/startup")
+      const { gracefullyStopRuns } = await import("@workspace/backend/runtime/startup")
       await gracefullyStopRuns()
       process.exit(0)
     } catch (error) {
@@ -25,7 +25,7 @@ export async function registerNode() {
   process.once("SIGTERM", shutdown)
 
   try {
-    const { recoverProjectSandboxes } = await import("./lib/startup")
+    const { recoverProjectSandboxes } = await import("@workspace/backend/runtime/startup")
     await recoverProjectSandboxes()
   } catch (error) {
     console.error("Unable to recover project sandboxes", error)

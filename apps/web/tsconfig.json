@@ -2,7 +2,15 @@
   "extends": "../../packages/typescript-config/nextjs.json",
   "compilerOptions": {
     "paths": {
-      "@/*": ["./*"],
+      "@/*": ["./modules/frontend/*"],
+      "@workspace/frontend": ["./modules/frontend/index.ts"],
+      "@workspace/frontend/*": ["./modules/frontend/*"],
+      "@workspace/backend": ["./modules/backend/index.ts"],
+      "@workspace/backend/*": ["./modules/backend/*"],
+      "@workspace/core": ["./modules/core/index.ts"],
+      "@workspace/core/*": ["./modules/core/*"],
+      "@workspace/shared": ["./modules/shared/index.ts"],
+      "@workspace/shared/*": ["./modules/shared/*"],
       "@workspace/ui/globals.css": ["../../packages/ui/src/styles/globals.css"],
       "@workspace/ui/*": ["../../packages/ui/src/*"]
     },

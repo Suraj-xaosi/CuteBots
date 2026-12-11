@@ -1,4 +1,4 @@
-import { DashboardLoading } from "@/components/dashboard/loading"
+import { DashboardLoading } from "@workspace/frontend"
 
 export default function Loading() {
   return <DashboardLoading />
