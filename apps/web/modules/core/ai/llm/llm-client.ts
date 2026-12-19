@@ -5,6 +5,10 @@ import { ChatOpenAI } from "@langchain/openai";
 import { ErrorCode, type LLMMessage, type LLMProvider, type LLMResponse, type ProviderName, type Result, type ToolCall, type ToolDefinition } from "@workspace/shared";
 import { countMessageTokens, mapProviderError } from "./provider-utils";
 
+const GROQ_MAX_INPUT_TOKENS = 6_000;
+const GROQ_MAX_OUTPUT_TOKENS = 2_000;
+const LEGACY_GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
+
 export interface LLMClientConfig {
   provider: ProviderName;
   apiKey?: string;
@@ -16,6 +20,7 @@ export interface LLMClientConfig {
 export class LLMClient implements LLMProvider {
   readonly name: string;
   readonly maxContextTokens: number;
+  readonly maxInputTokens?: number;
   private readonly model: ChatOpenAI | ChatAnthropic;
   private readonly apiKey: string;
 
@@ -25,7 +30,9 @@ export class LLMClient implements LLMProvider {
 
     if (config.provider !== "ollama" && !this.apiKey) throw new Error(`An API key is required for ${config.provider}`);
 
-    const model = config.model ?? defaultModel(config.provider);
+    const model = resolveModel(config.provider, config.model);
+    this.maxInputTokens =
+      config.provider === "groq" ? GROQ_MAX_INPUT_TOKENS : undefined;
 
     if (config.provider === "anthropic") {
       this.model = new ChatAnthropic({
@@ -44,6 +51,16 @@ export class LLMClient implements LLMProvider {
       model,
       maxRetries: 0,
       timeout: 30_000,
+      ...(config.provider === "groq"
+        ? {
+            modelKwargs: {
+              max_completion_tokens: GROQ_MAX_OUTPUT_TOKENS,
+              ...(model.startsWith("openai/gpt-oss-")
+                ? { reasoning_effort: "low", reasoning_format: "hidden" }
+                : {}),
+            },
+          }
+        : {}),
       configuration: { baseURL },
     });
     this.maxContextTokens = config.maxContextTokens ?? contextWindow(config.provider);
@@ -81,6 +98,25 @@ export class LLMClient implements LLMProvider {
       }
 
       if (!AIMessage.isInstance(response))  return { ok: false, error: "Model returned a non-assistant message", code: ErrorCode.LLM_API_ERROR };
+
+      if (
+        this.name === "groq" &&
+        !response.tool_calls?.length &&
+        !contentToText(response.content)?.trim()
+      ) {
+        response = await model.invoke(
+          toLangChainMessages(messages, systemPrompt),
+          { signal },
+        );
+        if (
+          !response.tool_calls?.length &&
+          !contentToText(response.content)?.trim()
+        ) {
+          throw new Error(
+            "Groq returned no text or tool call, including on a non-streaming retry"
+          );
+        }
+      }
 
       const toolCalls = (response.tool_calls ?? []).map(toToolCall);
 
@@ -259,9 +295,20 @@ function defaultModel(provider: ProviderName) {
   switch (provider) {
     case "anthropic": return "claude-sonnet-4-5-20250929";
     case "openai": return "gpt-4.1-mini";
-    case "groq": return "llama-3.3-70b-versatile";
+    case "groq": return "openai/gpt-oss-120b";
     case "ollama": return "llama3.1";
   }
+}
+
+function resolveModel(provider: ProviderName, configuredModel?: string) {
+  const model = configuredModel?.trim();
+  if (
+    provider === "groq" &&
+    (!model || model === LEGACY_GROQ_DEFAULT_MODEL)
+  ) {
+    return defaultModel(provider);
+  }
+  return model || defaultModel(provider);
 }
 
 

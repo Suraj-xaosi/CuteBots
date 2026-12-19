@@ -1,4 +1,4 @@
-import type { LLMMessage, LLMProvider } from "@workspace/shared"
+import type { LLMMessage, LLMProvider, ToolDefinition } from "@workspace/shared"
 import { CONTEXT_MANAGEMENT_PROMPT, INTERRUPTED_RESULT, TIERS, TOOL_OUTPUT_HEAD, TOOL_OUTPUT_MAX_CHARS, TOOL_OUTPUT_TAIL } from "./constants"
 import { compactMessages, headTail } from "./context-compaction"
 import { dropToFit, squeeze } from "./context-pruning"
@@ -80,10 +80,14 @@ export function repairToolHistory(messages: LLMMessage[]): LLMMessage[] {
 
 
 
-export async function fitToContext(provider: LLMProvider, messages: LLMMessage[] ): Promise<LLMMessage[]> {
+export async function fitToContext(
+  provider: LLMProvider,
+  messages: LLMMessage[],
+  options: { systemPrompt?: string; tools?: ToolDefinition[] } = {},
+): Promise<LLMMessage[]> {
   const prepared = await prepareContext(provider, messages, {
-    systemPrompt: "",
-    tools: [],
+    systemPrompt: options.systemPrompt ?? "",
+    tools: options.tools ?? [],
   });
   return prepared.messages;
 }
@@ -105,9 +109,17 @@ export async function prepareContext(provider: LLMProvider, messages: LLMMessage
     },
   ]);
   const overhead = Math.ceil(overheadRaw * factor);
-  const budget = Math.max(
-    Math.floor(window * ratio) - overhead - reserve,
-    Math.floor(window * 0.2)
+  const contextBudget = Math.floor(window * ratio) - overhead - reserve;
+  const inputBudget = provider.maxInputTokens === undefined
+    ? Number.POSITIVE_INFINITY
+    : Math.max(0, provider.maxInputTokens - overhead);
+  const minimumBudget = Math.min(
+    Math.floor(window * 0.2),
+    inputBudget,
+  );
+  const budget = Math.min(
+    Math.max(contextBudget, minimumBudget),
+    inputBudget,
   );
 
   const count = async (list: LLMMessage[]) => {

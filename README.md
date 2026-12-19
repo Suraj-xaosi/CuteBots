@@ -18,3 +18,29 @@ The browser uses the web app to start and manage agent runs. The core package ru
 When you send a message, the web app checks the project settings and makes sure its sandbox is ready. The agent loads the conversation history and sends it to the selected AI provider along with instructions and the tools it can use.
 
 The agent repeats a simple cycle: ask the AI what to do, run any requested tools in the project's sandbox, and send the results back to the AI. Tools can inspect and edit files, run commands, and search the project. Depending on the project's settings, the agent can also ask you a question, search the web, or push changes to the repository. When it has finished, its response and run activity are saved and shown in the dashboard.
+
+## Run locally with Docker
+
+Prerequisites:
+
+- Node.js 22 or newer
+- Docker with Docker Compose
+
+From the repository root:
+
+```bash
+cp .env.example .env
+# Generate a 32-byte key and put the base64 value in CREDENTIALS_ENCRYPTION_KEY
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+Replace the `CREDENTIALS_ENCRYPTION_KEY=` line in `.env` with the generated value, then run:
+
+```bash
+docker build -f infra/Dockerfile.sandbox-base -t cutebots-sandbox-base:latest .
+docker compose build
+docker compose run --rm web npm run db:deploy --workspace=@workspace/db
+docker compose up
+```
+
+Open <http://localhost:3000>. Stop the app with `Ctrl+C`, or run `docker compose down` in another terminal.

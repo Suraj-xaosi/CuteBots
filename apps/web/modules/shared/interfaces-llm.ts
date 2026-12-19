@@ -34,6 +34,7 @@ export interface LLMProvider {
   ): Promise<Result<LLMResponse>>;
   countTokens(messages: LLMMessage[]): Promise<number>;
   maxContextTokens: number;
+  maxInputTokens?: number;
   name: string;
 }
 

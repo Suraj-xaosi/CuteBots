@@ -35,13 +35,16 @@ export async function callAgentModel(context: AgentRunContext, state: AgentRunGr
   )
 
   const toolDefinitions = tools.definitions()
-  const promptMessages = await fitToContext(provider, state.messages)
   const systemPrompt = codingSystemPrompt(
     context.runId,
     context.branchName,
     context.projectContext,
     toolDefinitions
   )
+  const promptMessages = await fitToContext(provider, state.messages, {
+    systemPrompt,
+    tools: toolDefinitions,
+  })
   let tokenWrites = Promise.resolve()
   let tokenWriteFailed = false
   let tokenBuffer = ""
