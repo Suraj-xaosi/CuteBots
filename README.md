@@ -2,6 +2,10 @@
 
 CuteBots is a local coding agent app. It lets you connect a project, chat with an AI agent, and have the agent work with the project's files in an isolated sandbox (docker container which will be run locally on pc).
 
+## Demo
+
+[Watch the CuteBots demo](https://youtu.be/4Ir9fZo3kRU)
+
 ## Architecture
 
 - `apps/web` is the Next.js application. It provides the dashboard and handles project, conversation, credential, and run requests.
